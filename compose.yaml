@@ -1,0 +1,72 @@
+# The live demo, next to central's own stack (monitor-central/deployments/compose.yaml,
+# Compose project "deployments"), which must be running first: these services join its
+# network. The remote and the demo app share a volume, as two processes of one host
+# share its disk: the agent's socket and crash folder live there. See the README.
+name: monitor-demo-live
+
+services:
+  # The host's loopback route to central: the remote sends without TLS only to a
+  # loopback address, as when central runs on the same machine.
+  central-link:
+    build:
+      dockerfile_inline: |
+        FROM alpine:3.23
+        RUN apk add --no-cache socat
+        USER 65532:65532
+    command: ["socat", "TCP-LISTEN:3334,bind=127.0.0.1,fork,reuseaddr", "TCP:nginx:3334"]
+    networks: [central]
+    restart: unless-stopped
+
+  remote:
+    build:
+      context: ../monitor-remote
+      dockerfile: ../monitor-demo/deployments/remote.Dockerfile
+    network_mode: service:central-link
+    depends_on: [central-link]
+    environment:
+      CENTRAL_GRPC_URL: http://127.0.0.1:3334
+      # The key central shows once for the demo host: put it in .env next to this file.
+      HOST_API_KEY: ${HOST_API_KEY:-}
+      SQLITE_PATH: /data/buffer.db
+      AGENT_SOCKET: /data/agent.sock
+      # Shorter than the defaults, so the demo reacts in seconds.
+      COLLECTION_INTERVAL: 10s
+      STATS_POST_INTERVAL: 10s
+      ERROR_POST_INTERVAL: 2s
+      APP_WATCH_INTERVAL: 2s
+      DISK_PATH: /
+    volumes:
+      - host:/data
+    stop_grace_period: 15s
+    restart: "no"
+
+  demo:
+    build: .
+    environment:
+      MONITOR_AGENT_SOCKET: /data/agent.sock
+      CENTRAL_DASHBOARD_URL: http://localhost:3333
+    volumes:
+      - host:/data
+    ports:
+      - "127.0.0.1:8090:8090"
+    # On central's network, so central probes http://demo:8090/health.
+    networks: [central]
+    stop_grace_period: 15s
+    restart: "no"
+
+  # Central needs an SMTP server; with SMTP_HOST=mailpit it sends without TLS or login.
+  # The alert emails show at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.30.7
+    networks: [central]
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+networks:
+  central:
+    name: deployments_default
+    external: true
+
+volumes:
+  host:

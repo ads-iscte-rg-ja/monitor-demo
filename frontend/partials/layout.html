@@ -1,0 +1,15 @@
+{{define "base"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor demo · {{.App}}</title>
+  <script src="/public/tailwindcss-browser-4.1.18.js"></script>
+  <link rel="stylesheet" href="/public/app.css">
+</head>
+<body class="bg-[#0d0d0d] text-[#e8e8e8] min-h-screen font-sans">
+  <header class="border-b border-[#2a2a2a] px-6 py-5 flex flex-wrap justify-between items-center gap-4">
+    <div><a href="/" class="text-xl font-bold">Monitor demo</a><p class="muted text-sm">{{.App}} · {{.Environment}} · Go SDK {{.SDKVersion}}</p></div>
+    <a class="button secondary" href="{{.DashboardURL}}" target="_blank" rel="noopener noreferrer">Open central's dashboard</a>
+  </header>
+  <main class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8">{{template "main" .}}</main>
+</body></html>{{end}}

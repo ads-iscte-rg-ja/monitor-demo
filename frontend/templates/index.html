@@ -1,0 +1,59 @@
+{{define "main"}}
+<div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+  <div><h1 class="text-3xl font-bold">Records</h1><p class="muted mt-1">Set how many records this app writes, then stop and start the remote and watch what happens to them.</p></div>
+  <p id="app-offline" class="error-notice" role="alert" hidden>The demo app is not responding: it stopped or crashed.</p>
+</div>
+
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+  <section class="panel"><h2 class="muted">Remote</h2><p class="text-2xl font-bold mt-2" id="remote-status" role="status">Waiting for the first record</p></section>
+  <section class="panel"><h2 class="muted">Waiting in the app</h2><p class="text-3xl font-bold mt-2" id="queued">0 / {{.QueueLimit}}</p><p class="muted text-sm">The SDK's memory queue while the remote is unreachable</p></section>
+  <section class="panel"><h2 class="muted">Dropped</h2><p class="text-3xl font-bold mt-2" id="dropped">0</p><p class="muted text-sm">With the queue full, the least severe go first</p></section>
+  <section class="panel"><h2 class="muted">Last SDK message</h2><p class="text-sm mt-2 break-words" id="last-error">None</p></section>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-4 mb-6">
+  <section class="panel lg:col-span-2">
+    <h2 class="text-xl font-semibold mb-1">Rates</h2>
+    <p class="muted text-sm mb-5">Records per minute, from 0 to {{(index .Levels 0).Max}} for each level. Central alerts on what its rules say, such as an error of CRITICAL or worse.</p>
+    <form id="rates-form" data-queue-limit="{{.QueueLimit}}">
+      <div class="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        {{range .Levels}}<label class="label"><span class="level level-{{.Name}}">{{.Label}}</span>
+          <input class="field mt-2" type="number" name="{{.Name}}" value="{{.Rate}}" min="0" max="{{.Max}}" step="1" required>
+          <span class="muted text-xs">per minute · {{.Hint}}</span></label>{{end}}
+      </div>
+      <div class="flex flex-wrap items-center gap-3 mt-5">
+        <button class="button" type="submit">Apply rates</button>
+        <button class="button secondary" type="button" id="stop-all">Stop all</button>
+        <p class="muted text-sm" id="rates-status" role="status"></p>
+      </div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 class="text-xl font-semibold mb-1">Crash</h2>
+    <p class="muted text-sm mb-5">An unrecovered panic: the process dies, and the remote reports a PANIC <code>app_crash</code> to central. Ctrl-C is a clean exit instead: nothing is reported, and central's health probe marks the host offline.</p>
+    <button class="button danger" type="button" id="crash">Crash the app</button>
+    <p class="muted text-sm mt-3" id="crash-status" role="status"></p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+    <h2 class="text-xl font-semibold">Latest records</h2>
+    <ul class="flex flex-wrap gap-3 text-sm" aria-label="Status colours">
+      <li><span class="chip row-stored">Stored by the remote</span></li>
+      <li><span class="chip row-queued">Waiting in the app</span></li>
+      <li><span class="chip row-dropped">Dropped</span></li>
+      <li><span class="chip row-refused">Refused</span></li>
+      <li><span class="chip row-failed">Failed</span></li>
+    </ul>
+  </div>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>#</th><th>Created</th><th>Level</th><th>Message</th><th>Status</th><th>Acknowledged / detail</th></tr></thead>
+      <tbody id="records"><tr><td colspan="6" class="muted">No records yet.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted text-sm mt-4">Agent socket: <code class="break-all">{{.AgentSocket}}</code></p>
+</section>
+<script src="/js/demo.js" defer></script>
+{{end}}

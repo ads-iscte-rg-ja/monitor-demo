@@ -1,0 +1,15 @@
+:root{color-scheme:dark}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a,button{touch-action:manipulation}button,a,input{outline-offset:4px}button:focus-visible,a:focus-visible{outline:2px solid #a5b4fc}
+.panel{background:#141414;border:1px solid #2a2a2a;border-radius:.75rem;padding:1.25rem}
+.field{display:block;width:100%;padding:.65rem .8rem;border:1px solid #3b3b3b;border-radius:.5rem;background:#1a1a1a;color:#e8e8e8}
+.label{display:block;font-size:.875rem;color:#c2c2c2}
+.button{display:inline-block;padding:.6rem 1rem;background:#4f46e5;color:white;border-radius:.5rem;cursor:pointer}.button.secondary{background:#262626}.button.danger{background:#991b1b}
+.muted{color:#a3a3a3}
+table{width:100%;text-align:left;border-collapse:collapse}th,td{padding:.6rem .8rem;border-bottom:1px solid #2a2a2a;vertical-align:top}th{color:#a3a3a3;font-size:.875rem}
+.error-notice{padding:.75rem 1rem;border:1px solid #b91c1c;border-radius:.5rem;background:#450a0a}
+.level{display:inline-block;padding:.1rem .5rem;border-radius:.35rem;font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.level-INFO{background:#1e293b;color:#cbd5e1}.level-WARN{background:#422006;color:#fcd34d}.level-ERROR{background:#4c0519;color:#fda4af}.level-CRITICAL{background:#7f1d1d;color:#fecaca}.level-PANIC{background:#581c87;color:#e9d5ff}
+.chip{display:inline-block;padding:.15rem .55rem;border-radius:.35rem}
+.row-stored{background:#052e16}.row-queued{background:#7f1d1d}.row-dropped{background:#3b0a0a;color:#fca5a5}.row-refused{background:#262626;color:#a3a3a3}.row-failed{background:#451a03;color:#fdba74}.row-sending{background:transparent}
+tr.row-dropped td:nth-child(4){text-decoration:line-through}
+.remote-ok{color:#4ade80}.remote-down{color:#f87171}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

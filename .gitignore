@@ -1,0 +1,11 @@
+.env
+.env.*
+*.log
+*.test
+*.out
+/bin/
+/monitor-demo
+.idea
+# Saídas do CI local (monitor-platform/scripts/ci-local.sh)
+coverage*.out
+golangci-report.xml
