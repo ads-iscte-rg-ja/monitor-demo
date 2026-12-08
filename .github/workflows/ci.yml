@@ -19,6 +19,6 @@ jobs:
     with:
       # O SDK vem da versão publicada no go.mod e os testes usam um SDK falso: não há
       # repositórios irmãos.
-      # false durante a medição de baseline (iteração 0); true depois.
+      # false: o lint e o quality gate do Sonar só reportam; true: bloqueiam o PR (TE1).
       lint-blocking: false
     secrets: inherit
