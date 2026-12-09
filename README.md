@@ -55,7 +55,8 @@ volume, as two processes of one host share its disk. Clone `monitor-central`,
 2. **The helpers**, from `monitor-demo`: `docker compose up -d --build mailpit central-link`.
 3. **The demo host**, at <http://localhost:3333>: register a host with the health
    endpoint `http://demo:8090/health` (the demo's name on central's network),
-   add the alert rules below, and put the key central shows in `monitor-demo/.env`
+   set the alert email and rules as in [Register the demo as a host](#2-register-the-demo-as-a-host),
+   and put the key central shows in `monitor-demo/.env`
    as `HOST_API_KEY=<key>`.
 4. **The remote and the demo**, each in its own terminal, from `monitor-demo`:
 
@@ -105,11 +106,23 @@ In **Hosts → Register host**:
   after" minutes.
 - **Copy the API key** that central shows once.
 
-In **Alerts**, add rules for the host:
+In **Account**, set an **Email for alert notifications** (any address: Mailpit
+catches them all).
 
-- metric `error_level`, greater than `3`: an error of CRITICAL (4) or PANIC (5)
+In **Alerts**:
+
+- **New rule** for the host: metric `error_level`, greater than `3`, with
+  **Email notification**. It matches at or above the threshold (1 INFO, 2 WARN,
+  3 ERROR, 4 CRITICAL, 5 PANIC), so it fires on an ERROR or anything more severe
   in the last 5 minutes;
-- metric `host_offline`, greater than `0`: the host is offline.
+- central has already created the host's `host_offline` rule (more than 5
+  minutes offline with a health endpoint, the "offline after" minutes without
+  one; dashboard only). **Edit** it: threshold `0.1` (the lowest accepted is
+  0.01) and **Email notification**, so it fires within seconds.
+
+Until the demo runs, central's probe fails, so the host shows offline and the
+first `host_offline` alert fires. That is expected: it resolves itself once the
+demo is up.
 
 ### 3. The remote (terminal 2)
 
@@ -134,12 +147,12 @@ when run from its folder.
 
 | You do | You see | When |
 | --- | --- | --- |
-| Turn on ERROR and CRITICAL | green rows; the records in central's **Errors**; an incident in **Alerts** (reload it) and on the dashboard | rules run every 15 s, the remote sends every 10 s |
+| Turn on ERROR and CRITICAL | green rows; the records in central's **Error logs**; an incident in **Alerts** (reload it), on the dashboard and in Mailpit | rules run every 15 s, the remote sends every 10 s |
 | Ctrl-C the remote | new rows turn red and "Waiting in the app" grows; central gets nothing new, but the host stays online (its status follows the health endpoint, which still answers) | at once |
 | Start the remote again | the red rows turn green, in order | within about 5 s |
-| Leave the remote down a few minutes | at the default queue limit (200), INFO rows are dropped first and the errors are kept | depends on the rates |
+| Leave the remote down a few minutes (or set INFO to 600 for about 20 s) | at the default queue limit (200), INFO rows are dropped first and the errors are kept | depends on the rates |
 | Ctrl-C the demo | a clean exit: the client closes and nothing is reported; central's probe fails, the host goes offline and the `host_offline` rule fires | 15 to 45 s (probe every 30 s) |
-| Start the demo and press **Crash the app** | a PANIC `app_crash` with the stack trace in central, and the `error_level` rule fires | about 20 s |
+| Start the demo and press **Crash the app** | a PANIC "application crashed" with the stack trace in central's **Error logs**; the `error_level` rule fires, unless its incident is still open from an earlier error | 10 to 20 s |
 
 ## Configuration
 
